@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kebun Ceria - Ala Hay Day</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #87CEEB 0%, #B0E2FF 28%, #8BC34A 28%, #689F38 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            transition: background 1.5s ease;
+        }
+
+        /* Tema Malam Otomatis Saat Malam Hari */
+        body.night-mode {
+            background: linear-gradient(180deg, #1A237E 0%, #283593 28%, #33691E 28%, #1B5E20 100%);
+        }
+
+        /* Dekorasi Awan */
+        .cloud {
+            position: absolute;
+            background: #fff;
+            border-radius: 50px;
+            opacity: 0.9;
+            animation: floatCloud 25s linear infinite;
+            z-index: 0;
+        }
+        body.night-mode .cloud {
+            opacity: 0.35;
+        }
+        .cloud::after, .cloud::before {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .c1 { width: 120px; height: 40px; top: 30px; left: -150px; }
+        .c1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .c1::after { width: 40px; height: 40px; top: -15px; right: 15px; }
+
+        .c2 { width: 90px; height: 30px; top: 80px; left: -200px; animation-duration: 35s; animation-delay: 5s; }
+        .c2::before { width: 40px; height: 40px; top: -20px; left: 10px; }
+        .c2::after { width: 30px; height: 30px; top: -12px; right: 10px; }
+
+        @keyframes floatCloud {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 300px)); }
+        }
+
+        /* Top HUD Ala Hay Day */
+        .top-hud {
+            width: 100%;
+            max-width: 980px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .hud-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hud-badge {
+            background: linear-gradient(180deg, #FFF8E1 0%, #FFE082 100%);
+            border: 3px solid #8D6E63;
+            border-radius: 25px;
+            padding: 6px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 0 #5D4037, 0 6px 10px rgba(0,0,0,0.2);
+            font-family: 'Fredoka One', cursive;
+            color: #4E342E;
+            font-size: 1.05rem;
+        }
+
+        /* Widget Waktu Real-time & Waktu Game */
+        .time-badge {
+            background: linear-gradient(180deg, #E1F5FE 0%, #B3E5FC 100%);
+            border-color: #0277BD;
+            color: #01579B;
+            box-shadow: 0 4px 0 #01579B, 0 6px 10px rgba(0,0,0,0.2);
+        }
+
+        .level-star {
+            background: #29B6F6;
+            color: white;
+            border: 3px solid #0277BD;
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            box-shadow: 0 3px 0 #01579B;
+            text-shadow: 1px 1px 0 #01579B;
+        }
+
+        .xp-bar-container {
+            width: 100px;
+            height: 14px;
+            background: #5D4037;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid #3E2723;
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4FC3F7, #0288D1);
+            transition: width 0.4s ease;
+        }
+
+        /* Tombol Musik */
+        .music-btn {
+            background: linear-gradient(180deg, #FF7043 0%, #E64A19 100%);
+            border: 3px solid #BF360C;
+            border-radius: 50px;
+            padding: 8px 16px;
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #870000;
+            transition: transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .music-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #870000;
+        }
+        .music-btn.playing {
+            background: linear-gradient(180deg, #66BB6A 0%, #388E3C 100%);
+            border-color: #1B5E20;
+            box-shadow: 0 4px 0 #1B5E20;
+        }
+
+        /* Judul Papan Kayu */
+        .wood-sign {
+            background: linear-gradient(180deg, #A1887F 0%, #795548 100%);
+            border: 4px solid #4E342E;
+            border-radius: 16px;
+            padding: 8px 30px;
+            color: #FFF8E1;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.7rem;
+            text-shadow: 2px 2px 0 #3E2723;
+            box-shadow: 0 6px 0 #3E2723, 0 10px 15px rgba(0,0,0,0.3);
+            margin-bottom: 8px;
+            z-index: 5;
+            position: relative;
+        }
+
+        /* Area Lahan Pertanian */
+        .farm-area {
+            position: relative;
+            margin: 12px 0;
+            padding: 25px;
+            background: #7CB342;
+            border: 6px dashed #558B2F;
+            border-radius: 30px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.15);
+            z-index: 5;
+        }
+
+        .barn-deco {
+            position: absolute;
+            top: -45px;
+            left: 15px;
+            font-size: 3.2rem;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+        }
+        .tractor-deco {
+            position: absolute;
+            bottom: -25px;
+            right: 20px;
+            font-size: 2.8rem;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+        }
+
+        .garden-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 118px);
+            grid-template-rows: repeat(3, 118px);
+            gap: 14px;
+            transform: perspective(600px) rotateX(12deg);
+        }
+
+        .plot {
+            background: repeating-linear-gradient(
+                0deg,
+                #A1887F,
+                #A1887F 12px,
+                #8D6E63 12px,
+                #8D6E63 24px
+            );
+            border: 4px solid #5D4037;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 6px 0 #4E342E, 0 8px 12px rgba(0,0,0,0.25);
+            transition: transform 0.15s, filter 0.2s;
+        }
+
+        .plot:hover {
+            transform: translateY(-4px) scale(1.03);
+            filter: brightness(1.08);
+        }
+
+        .plot:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #4E342E;
+        }
+
+        .plot.watered {
+            background: repeating-linear-gradient(
+                0deg,
+                #6D4C41,
+                #6D4C41 12px,
+                #4E342E 12px,
+                #4E342E 24px
+            );
+            border-color: #3E2723;
+        }
+
+        .plant-emoji {
+            font-size: 2.9rem;
+            filter: drop-shadow(0 4px 3px rgba(0,0,0,0.3));
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-bottom: 10px;
+        }
+
+        .plot.ready .plant-emoji {
+            animation: bounceReady 1s infinite alternate;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes bounceReady {
+            0% { transform: scale(1) translateY(0); }
+            100% { transform: scale(1.15) translateY(-6px); }
+        }
+
+        /* Progress Bar & Timer di Petak Tanah */
+        .plot-progress-wrap {
+            position: absolute;
+            top: 6px;
+            width: 80%;
+            height: 6px;
+            background: rgba(0,0,0,0.45);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .plot-progress-fill {
+            height: 100%;
+            background: #76FF03;
+            transition: width 0.3s linear;
+        }
+
+        .status-badge {
+            position: absolute;
+            bottom: 6px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #FFF;
+            background: rgba(62, 39, 35, 0.88);
+            padding: 2px 8px;
+            border-radius: 10px;
+            border: 1px solid #D7CCC8;
+            white-space: nowrap;
+        }
+
+        .plot.ready .status-badge {
+            background: #FF9800;
+            color: #3E2723;
+            border-color: #FFF;
+        }
+
+        /* Floating Text Animasi (+Koin / +XP) */
+        .floating-reward {
+            position: fixed;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.3rem;
+            color: #FFD54F;
+            text-shadow: 2px 2px 0 #3E2723;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 1.2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+        }
+
+        /* Dock Alat & Benih di Bawah Ala Hay Day */
+        .bottom-dock {
+            background: linear-gradient(180deg, #D7CCC8 0%, #BCAAA4 100%);
+            border: 4px solid #6D4C41;
+            border-radius: 25px;
+            padding: 12px 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 960px;
+            box-shadow: 0 8px 0 #4E342E, 0 12px 20px rgba(0,0,0,0.3);
+            z-index: 10;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tool-card {
+            background: linear-gradient(180deg, #FFFDE7 0%, #FFF9C4 100%);
+            border: 3px solid #8D6E63;
+            border-radius: 16px;
+            padding: 7px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #6D4C41;
+            transition: all 0.15s;
+            min-width: 82px;
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .tool-card.active {
+            background: linear-gradient(180deg, #AED581 0%, #7CB342 100%);
+            border-color: #33691E;
+            box-shadow: 0 4px 0 #33691E;
+            transform: translateY(-6px) scale(1.05);
+        }
+
+        .tool-card.active .tool-name,
+        .tool-card.active .tool-price,
+        .tool-card.active .tool-time {
+            color: #FFF;
+            text-shadow: 1px 1px 0 #33691E;
+        }
+
+        .tool-icon {
+            font-size: 1.85rem;
+            margin-bottom: 1px;
+        }
+
+        .tool-name {
+            font-family: 'Fredoka One', cursive;
+            font-size: 0.8rem;
+            color: #4E342E;
+        }
+
+        .tool-price {
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: #E65100;
+        }
+
+        .tool-time {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #0277BD;
+        }
+
+        /* Papan Pesan */
+        .toast-banner {
+            margin-top: 10px;
+            background: #FFF8E1;
+            border: 3px solid #FFB300;
+            border-radius: 20px;
+            padding: 7px 20px;
+            font-weight: 800;
+            color: #5D4037;
+            box-shadow: 0 4px 0 #FF8F00;
+            z-index: 10;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Awan Bergerak -->
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+
+    <!-- HUD Atas -->
+    <div class="top-hud">
+        <div class="hud-group">
+            <div class="level-star" id="level">1</div>
+            <div class="hud-badge">
+                <span>⭐ XP</span>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xp-bar"></div>
+                </div>
+            </div>
+            <div class="hud-badge time-badge" title="Waktu & Durasi Bermain">
+                <span id="weather-icon">☀️</span>
+                <span id="real-clock">00:00:00</span>
+                <span style="font-size:0.85rem; opacity:0.8;">| ⏱️ <span id="play-timer">00:00</span></span>
+            </div>
+        </div>
+
+        <div class="hud-group">
+            <div class="hud-badge">
+                <span>💰</span>
+                <span id="coins">100</span>
+            </div>
+            <div class="hud-badge">
+                <span>🧺</span>
+                <span id="harvested">0</span>
+            </div>
+            <button class="music-btn" id="music-toggle" onclick="toggleMusic()">
+                🔇 Musik: OFF
+            </button>
+        </div>
+    </div>
+
+    <div class="wood-sign">🌻 KEBUN BUAH CERIA 🌻</div>
+
+    <!-- Area Lahan Pertanian -->
+    <div class="farm-area">
+        <div class="barn-deco" title="Lumbung Pertanian">🏚️</div>
+        <div class="tractor-deco" title="Traktor Kebun">🚜</div>
+        <div class="garden-grid" id="garden"></div>
+    </div>
+
+    <!-- Papan Notifikasi -->
+    <div class="toast-banner" id="message-log">
+        Pilih benih buah di bawah, tanam, siram, dan pantau hitung mundur panennya! 🍉🍓
+    </div>
+
+    <!-- Dock Alat & Benih Buah -->
+    <div class="bottom-dock">
+        <div class="tool-card active" id="tool-wheat" onclick="selectTool('wheat')">
+            <div class="tool-icon">🌾</div>
+            <div class="tool-name">Gandum</div>
+            <div class="tool-price">10 💰</div>
+            <div class="tool-time">⏱️ 4d</div>
+        </div>
+        <div class="tool-card" id="tool-strawberry" onclick="selectTool('strawberry')">
+            <div class="tool-icon">🍓</div>
+            <div class="tool-name">Stroberi</div>
+            <div class="tool-price">25 💰</div>
+            <div class="tool-time">⏱️ 7d</div>
+        </div>
+        <div class="tool-card" id="tool-banana" onclick="selectTool('banana')">
+            <div class="tool-icon">🍌</div>
+            <div class="tool-name">Pisang</div>
+            <div class="tool-price">45 💰</div>
+            <div class="tool-time">⏱️ 10d</div>
+        </div>
+        <div class="tool-card" id="tool-orange" onclick="selectTool('orange')">
+            <div class="tool-icon">🍊</div>
+            <div class="tool-name">Jeruk</div>
+            <div class="tool-price">70 💰</div>
+            <div class="tool-time">⏱️ 13d</div>
+        </div>
+        <div class="tool-card" id="tool-apple" onclick="selectTool('apple')">
+            <div class="tool-icon">🍎</div>
+            <div class="tool-name">Apel</div>
+            <div class="tool-price">100 💰</div>
+            <div class="tool-time">⏱️ 16d</div>
+        </div>
+        <div class="tool-card" id="tool-grape" onclick="selectTool('grape')">
+            <div class="tool-icon">🍇</div>
+            <div class="tool-name">Anggur</div>
+            <div class="tool-price">140 💰</div>
+            <div class="tool-time">⏱️ 20d</div>
+        </div>
+        <div class="tool-card" id="tool-watermelon" onclick="selectTool('watermelon')">
+            <div class="tool-icon">🍉</div>
+            <div class="tool-name">Semangka</div>
+            <div class="tool-price">200 💰</div>
+            <div class="tool-time">⏱️ 25d</div>
+        </div>
+        <div class="tool-card" id="tool-water" onclick="selectTool('water')">
+            <div class="tool-icon">💧</div>
+            <div class="tool-name">Siram</div>
+            <div class="tool-price">Gratis</div>
+            <div class="tool-time">Alat</div>
+        </div>
+        <div class="tool-card" id="tool-harvest" onclick="selectTool('harvest')">
+            <div class="tool-icon">🗡️</div>
+            <div class="tool-name">Sabit Panen</div>
+            <div class="tool-price">Panen</div>
+            <div class="tool-time">Alat</div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // SISTEM WAKTU REAL-TIME & DURASI BERMAIN
+        // ==========================================
+        let playSeconds = 0;
+
+        function updateClocks() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('real-clock').textContent = `${hours}:${mins}:${secs}`;
+
+            // Deteksi siang/malam otomatis berdasarkan jam sistem
+            const hr = now.getHours();
+            const weatherIcon = document.getElementById('weather-icon');
+            if (hr >= 18 || hr < 6) {
+                document.body.classList.add('night-mode');
+                weatherIcon.textContent = '🌙';
+            } else {
+                document.body.classList.remove('night-mode');
+                weatherIcon.textContent = '☀️';
+            }
+
+            // Durasi bermain
+            playSeconds++;
+            const pMins = String(Math.floor(playSeconds / 60)).padStart(2, '0');
+            const pSecs = String(playSeconds % 60).padStart(2, '0');
+            document.getElementById('play-timer').textContent = `${pMins}:${pSecs}`;
+        }
+        setInterval(updateClocks, 1000);
+        updateClocks();
+
+        // ==========================================
+        // SISTEM MUSIK & EFEK SUARA (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicInterval = null;
+        let noteIndex = 0;
+
+        const countryMelody = [
+            { f: 523.25, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 783.99, d: 0.2 }, { f: 659.25, d: 0.2 },
+            { f: 880.00, d: 0.3 }, { f: 783.99, d: 0.3 }, { f: 659.25, d: 0.2 },
+            { f: 587.33, d: 0.2 }, { f: 698.46, d: 0.2 }, { f: 880.00, d: 0.2 }, { f: 698.46, d: 0.2 },
+            { f: 783.99, d: 0.4 }, { f: 0, d: 0.4 },
+            { f: 523.25, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 783.99, d: 0.2 }, { f: 1046.50, d: 0.2 },
+            { f: 880.00, d: 0.2 }, { f: 783.99, d: 0.2 }, { f: 659.25, d: 0.2 }, { f: 587.33, d: 0.2 },
+            { f: 523.25, d: 0.3 }, { f: 587.33, d: 0.2 }, { f: 659.25, d: 0.3 }, { f: 523.25, d: 0.4 }, { f: 0, d: 0.4 }
+        ];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBanjoNote(freq, duration) {
+            if (!audioCtx || freq === 0) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playSFX(type) {
+            initAudio();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+            if (type === 'plant') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(500, now + 0.12);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                osc.start(now);
+                osc.stop(now + 0.12);
+            } else if (type === 'water') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(350, now + 0.18);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } else if (type === 'harvest') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(987.77, now);
+                osc.frequency.setValueAtTime(1318.51, now + 0.08);
+                gain.gain.setValueAtTime(0.18, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'levelup') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(523.25, now);
+                osc.frequency.setValueAtTime(659.25, now + 0.1);
+                osc.frequency.setValueAtTime(783.99, now + 0.2);
+                osc.frequency.setValueAtTime(1046.50, now + 0.3);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+        }
+
+        function toggleMusic() {
+            initAudio();
+            const btn = document.getElementById('music-toggle');
+            if (isMusicPlaying) {
+                clearInterval(musicInterval);
+                isMusicPlaying = false;
+                btn.textContent = '🔇 Musik: OFF';
+                btn.classList.remove('playing');
+            } else {
+                isMusicPlaying = true;
+                btn.textContent = '🎵 Musik: ON';
+                btn.classList.add('playing');
+                musicInterval = setInterval(() => {
+                    const note = countryMelody[noteIndex];
+                    playBanjoNote(note.f, note.d);
+                    noteIndex = (noteIndex + 1) % countryMelody.length;
+                }, 260);
+            }
+        }
+
+        // ==========================================
+        // LOGIKA GAME & DAFTAR BUAH LENGKAP
+        // ==========================================
+        let coins = 100;
+        let harvestedCount = 0;
+        let level = 1;
+        let xp = 0;
+        let xpToNext = 60;
+        let currentTool = 'wheat';
+
+        const crops = {
+            wheat:      { name: 'Gandum',   cost: 10,  sell: 22,  xp: 10,  growTime: 4,  emoji: '🌾' },
+            strawberry: { name: 'Stroberi', cost: 25,  sell: 55,  xp: 20,  growTime: 7,  emoji: '🍓' },
+            banana:     { name: 'Pisang',   cost: 45,  sell: 100, xp: 35,  growTime: 10, emoji: '🍌' },
+            orange:     { name: 'Jeruk',    cost: 70,  sell: 155, xp: 50,  growTime: 13, emoji: '🍊' },
+            apple:      { name: 'Apel',     cost: 100, sell: 225, xp: 75,  growTime: 16, emoji: '🍎' },
+            grape:      { name: 'Anggur',   cost: 140, sell: 320, xp: 100, growTime: 20, emoji: '🍇' },
+            watermelon: { name: 'Semangka', cost: 200, sell: 460, xp: 140, growTime: 25, emoji: '🍉' }
+        };
+
+        let plots = Array.from({ length: 9 }, () => ({
+            crop: null,
+            stage: 0, // 0: kosong, 1: benih, 2: tunas, 3: siap panen
+            watered: false,
+            progress: 0
+        }));
+
+        const gardenEl = document.getElementById('garden');
+        const coinsEl = document.getElementById('coins');
+        const harvestedEl = document.getElementById('harvested');
+        const levelEl = document.getElementById('level');
+        const xpBarEl = document.getElementById('xp-bar');
+        const logEl = document.getElementById('message-log');
+
+        function selectTool(tool) {
+            currentTool = tool;
+            document.querySelectorAll('.tool-card').forEach(card => card.classList.remove('active'));
+            document.getElementById(`tool-${tool}`).classList.add('active');
+        }
+
+        function showMessage(msg) {
+            logEl.textContent = msg;
+        }
+
+        function spawnFloatingText(text, x, y) {
+            const el = document.createElement('div');
+            el.className = 'floating-reward';
+            el.textContent = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 1200);
+        }
+
+        function addXP(amount) {
+            xp += amount;
+            if (xp >= xpToNext) {
+                xp -= xpToNext;
+                level++;
+                xpToNext = Math.floor(xpToNext * 1.45);
+                coins += 50;
+                playSFX('levelup');
+                showMessage(`🎊 NAIK LEVEL ${level}! Kamu mendapat bonus +50 💰!`);
+            }
+            updateHUD();
+        }
+
+        function updateHUD() {
+            coinsEl.textContent = coins;
+            harvestedEl.textContent = harvestedCount;
+            levelEl.textContent = level;
+            const pct = Math.min(100, (xp / xpToNext) * 100);
+            xpBarEl.style.width = `${pct}%`;
+        }
+
+        function renderGarden() {
+            gardenEl.innerHTML = '';
+            plots.forEach((plot, index) => {
+                const plotEl = document.createElement('div');
+                plotEl.className = 'plot' + (plot.watered ? ' watered' : '') + (plot.stage === 3 ? ' ready' : '');
+                plotEl.onclick = (e) => handlePlotClick(index, e);
+
+                let emoji = '';
+                let status = 'Kosong';
+                let progressHtml = '';
+
+                if (plot.crop) {
+                    const cropData = crops[plot.crop];
+                    const remaining = Math.max(0, cropData.growTime - plot.progress);
+                    const pct = Math.min(100, (plot.progress / cropData.growTime) * 100);
+
+                    if (plot.stage === 1) {
+                        emoji = '🌱';
+                        status = plot.watered ? `⏳ ${remaining}d` : '💧 Siram!';
+                    } else if (plot.stage === 2) {
+                        emoji = '🌿';
+                        status = plot.watered ? `⏳ ${remaining}d` : '💧 Siram!';
+                    } else if (plot.stage === 3) {
+                        emoji = cropData.emoji;
+                        status = '✨ Panen!';
+                    }
+
+                    if (plot.stage < 3) {
+                        progressHtml = `
+                            <div class="plot-progress-wrap">
+                                <div class="plot-progress-fill" style="width: ${pct}%"></div>
+                            </div>
+                        `;
+                    }
+                }
+
+                plotEl.innerHTML = `
+                    ${progressHtml}
+                    ${emoji ? `<div class="plant-emoji">${emoji}</div>` : ''}
+                    <div class="status-badge">${status}</div>
+                `;
+                gardenEl.appendChild(plotEl);
+            });
+        }
+
+        function handlePlotClick(index, event) {
+            const plot = plots[index];
+            const rect = event.currentTarget.getBoundingClientRect();
+            const clickX = rect.left + rect.width / 2 - 30;
+            const clickY = rect.top;
+
+            if (crops[currentTool]) {
+                if (plot.crop !== null) {
+                    showMessage('❌ Petak ini sudah terisi tanaman!');
+                    return;
+                }
+                const cropData = crops[currentTool];
+                if (coins < cropData.cost) {
+                    showMessage('❌ Koin tidak cukup! Panen buah yang ada dulu ya.');
+                    return;
+                }
+
+                coins -= cropData.cost;
+                plot.crop = currentTool;
+                plot.stage = 1;
+                plot.watered = false;
+                plot.progress = 0;
+                playSFX('plant');
+                spawnFloatingText(`-${cropData.cost} 💰`, clickX, clickY);
+                showMessage(`🌱 Menanam ${cropData.name} (${cropData.growTime} detik)! Siram air agar mulai tumbuh.`);
+            }
+            else if (currentTool === 'water') {
+                if (plot.crop === null) {
+                    showMessage('💧 Tanah kosong, pilih benih buah lalu tanam dulu!');
+                    return;
+                }
+                if (plot.stage === 3) {
+                    showMessage('✨ Sudah matang dan siap dipanen!');
+                    return;
+                }
+                if (plot.watered) {
+                    showMessage('💧 Tanah sudah basah dan timer sedang berjalan!');
+                    return;
+                }
+                plot.watered = true;
+                playSFX('water');
+                spawnFloatingText('💧 Segar!', clickX, clickY);
+                showMessage('💧 Tanaman disiram! Hitung mundur pertumbuhan dimulai.');
+            }
+            else if (currentTool === 'harvest') {
+                if (plot.stage !== 3) {
+                    showMessage('⏳ Buah belum matang untuk dipanen!');
+                    return;
+                }
+                const cropData = crops[plot.crop];
+                coins += cropData.sell;
+                harvestedCount++;
+                playSFX('harvest');
+                spawnFloatingText(`+${cropData.sell} 💰  +${cropData.xp} ⭐`, clickX, clickY);
+                showMessage(`🎉 Panen ${cropData.name}! Dapat +${cropData.sell} 💰 dan +${cropData.xp} XP!`);
+
+                plot.crop = null;
+                plot.stage = 0;
+                plot.watered = false;
+                plot.progress = 0;
+
+                addXP(cropData.xp);
+            }
+
+            updateHUD();
+            renderGarden();
+        }
+
+        // Loop Pertumbuhan Tanaman (Update setiap detik agar timer terlihat hidup)
+        setInterval(() => {
+            let needsRender = false;
+            plots.forEach(plot => {
+                if (plot.crop && plot.watered && plot.stage < 3) {
+                    const cropData = crops[plot.crop];
+                    plot.progress++;
+                    needsRender = true;
+
+                    if (plot.progress >= cropData.growTime) {
+                        plot.stage = 3;
+                        plot.watered = false;
+                    } else if (plot.progress >= Math.floor(cropData.growTime / 2) && plot.stage === 1) {
+                        plot.stage = 2;
+                    }
+                }
+            });
+
+            if (needsRender) {
+                renderGarden();
+            }
+        }, 1000);
+
+        updateHUD();
+        renderGarden();
+    </script>
+</body>
+</html>
